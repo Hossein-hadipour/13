@@ -1,0 +1,2014 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فرم تخصصی بازدید آموزشی - ناحیه سه شیراز</title>
+  <!-- External Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jalali-moment@3.3.10/dist/jalali-moment.browser.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <link href="https://v1.fontapi.ir/css/Vazir:300,400,500" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #6b7280, #1e3a8a);
+      min-height: 100vh;
+      font-family: 'Vazir', sans-serif;
+      font-size: 0.85rem;
+      transition: background-color 0.3s, color 0.3s;
+    }
+    body.dark-mode {
+      background: linear-gradient(135deg, #1f2937, #111827);
+      color: #e5e7eb;
+    }
+    .container {
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+    .card {
+      background: white;
+      border-radius: 1rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      transition: transform 0.3s, background-color 0.3s;
+    }
+    .card.dark-mode {
+      background: #374151;
+      color: #e5e7eb;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .gradient-btn {
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      color: white;
+      padding: 0.5rem 1.5rem;
+      border: none;
+      border-radius: 1.5rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .gradient-btn:hover {
+      background: linear-gradient(90deg, #1e40af, #6d28d9);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+    }
+    .gradient-btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s ease, height 0.6s ease;
+    }
+    .gradient-btn:hover::before {
+      width: 200px;
+      height: 200px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 0.5rem;
+      text-align: right;
+      font-size: 0.8rem;
+    }
+    th {
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 600;
+    }
+    .dark-mode th {
+      background: #4b5e8e;
+      color: #e5e7eb;
+    }
+    textarea, input[type="number"], input[type="text"], input[type="date"], select {
+      width: 100%;
+      font-size: 0.8rem;
+      padding: 0.5rem;
+      border: 1px solid #3b82f6;
+      border-radius: 0.5rem;
+      transition: border-color 0.3s;
+      background: white;
+      color: #1f2937;
+    }
+    .dark-mode textarea, .dark-mode input, .dark-mode select {
+      background: #4b5563;
+      color: #e5e7eb;
+      border-color: #6b7280;
+    }
+    textarea:focus, input:focus, select:focus {
+      border-color: #1e40af;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    textarea {
+      resize: vertical;
+    }
+    .average {
+      font-weight: bold;
+      color: #1e40af;
+    }
+    .dark-mode .average {
+      color: #93c5fd;
+    }
+    .footer {
+      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #fff;
+      margin-top: 2rem;
+      opacity: 0.9;
+    }
+    .dark-mode .footer {
+      color: #d1d5db;
+    }
+    .tooltip {
+      position: relative;
+      display: inline-block;
+    }
+    .tooltip .tooltiptext {
+      visibility: hidden;
+      width: 200px;
+      background-color: #1f2937;
+      color: #fff;
+      text-align: center;
+      border-radius: 6px;
+      padding: 5px;
+      position: absolute;
+      z-index: 1;
+      bottom: 125%;
+      right: 50%;
+      transform: translateX(50%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .tooltip:hover .tooltiptext {
+      visibility: visible;
+      opacity: 1;
+    }
+    .search-container {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+    #chartContainer {
+      max-width: 600px;
+      margin: 2rem auto;
+    }
+    .header {
+      text-align: center;
+      color: #fff;
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+    @media (max-width: 640px) {
+      .container {
+        padding: 0.75rem;
+      }
+      .card {
+        padding: 1rem;
+        border-radius: 0.75rem;
+      }
+      th, td {
+        padding: 0.3rem;
+        font-size: 0.7rem;
+      }
+      input, textarea, select {
+        font-size: 0.75rem;
+        padding: 0.4rem;
+      }
+      .gradient-btn {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.85rem;
+      }
+      .button-container {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        padding: 0.75rem;
+        box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.1);
+        z-index: 10;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        justify-content: center;
+      }
+      .dark-mode .button-container {
+        background: #1f2937;
+      }
+      .grid-cols-2 {
+        grid-template-columns: 1fr;
+      }
+      .search-container {
+        flex-direction: column;
+      }
+      .header {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    📚 بسم الله الرحمن الرحیم 📚
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h1 class="text-2xl font-bold text-center text-blue-900 mb-4 dark-mode:text-blue-300">فرم تخصصی بازدید آموزشی - مقطع ابتدایی</h1>
+      <p class="text-center text-gray-600 text-sm mb-6 dark-mode:text-gray-400">اداره آموزش و پرورش ناحیه سه شیراز</p>
+
+      <!-- Dark Mode Toggle -->
+      <div class="flex justify-end mb-4">
+        <button id="toggleDarkMode" class="gradient-btn">تغییر به حالت تاریک</button>
+      </div>
+
+      <!-- Advanced Search -->
+      <div class="search-container">
+        <div class="w-full">
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">جستجوی فرم ذخیره‌شده</label>
+          <input id="search_form" type="text" placeholder="جستجو بر اساس نام، کد پرسنلی یا تاریخ" class="mt-1">
+        </div>
+        <div class="w-full">
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">انتخاب فرم ذخیره‌شده</label>
+          <select id="load_form_select" class="mt-1 block w-full rounded-md border-gray-300">
+            <option value="">-- هیچ‌کدام --</option>
+          </select>
+        </div>
+        <button onclick="loadForm()" class="gradient-btn px-4 py-1 mt-2">بارگذاری فرم</button>
+      </div>
+
+      <!-- Saved Forms Table -->
+      <div class="card overflow-x-auto">
+        <h2 class="text-lg font-semibold text-blue-800 mb-3 dark-mode:text-blue-300">جدول افراد ثبت شده</h2>
+        <table id="saved_forms_table">
+          <thead>
+            <tr>
+              <th>نام آموزگار</th>
+              <th>کد پرسنلی</th>
+              <th>تاریخ بازدید (شمسی)</th>
+              <th>آخرین بروزرسانی</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Rows will be populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Analytical Dashboard -->
+      <div class="card" id="dashboard">
+        <h2 class="text-lg font-semibold text-blue-800 mb-3 dark-mode:text-blue-300">داشبورد تحلیلی</h2>
+        <canvas id="scoreChart"></canvas>
+      </div>
+
+      <!-- General Information Form -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div class="tooltip">
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">نام مدرسه</label>
+          <input id="school" type="text" required>
+          <span class="tooltiptext">نام کامل مدرسه را وارد کنید</span>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">پایه تحصیلی</label>
+          <input id="grade" type="text" required>
+        </div>
+        <div class="tooltip">
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">نام آموزگار</label>
+          <input id="teacher" type="text" required>
+          <span class="tooltiptext">نام و نام خانوادگی کامل آموزگار</span>
+        </div>
+        <div class="tooltip">
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">کد پرسنلی (۸ رقم)</label>
+          <input id="personnel_code" type="text" maxlength="8" pattern="[0-9]{8}" required>
+          <span class="tooltiptext">کد پرسنلی ۸ رقمی را وارد کنید</span>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">سابقه آموزگار</label>
+          <input id="teacher_experience" type="text" required>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">نام بازدیدکننده</label>
+          <input id="inspector" type="text" required>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">تاریخ بازدید (میلادی)</label>
+          <input id="date" type="date" required>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">تاریخ بازدید (شمسی)</label>
+          <input id="persian_date" type="text" readonly>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">مدت زمان حضور (دقیقه)</label>
+          <input id="duration" type="number" required>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">توضیحات اضافی</label>
+          <textarea id="extra_comments" rows="3"></textarea>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">نمره پیش‌فرض (۱-۴)</label>
+          <input id="default_score" type="number" min="1" max="4" placeholder="نمره پیش‌فرض برای تمام بخش‌ها">
+          <button onclick="fillDefaultScores()" class="gradient-btn px-4 py-1 mt-2">اعمال نمره پیش‌فرض</button>
+        </div>
+      </div>
+
+      <!-- Evaluation Sections -->
+      <div class="card overflow-x-auto" id="section1">
+        <h2 class="text-lg font-semibold text-blue-800 mb-3 dark-mode:text-blue-300">بخش اول - محیط یادگیری و آمادگی کلاس</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>شاخص ارزیابی</th>
+              <th>توضیح/شواهد</th>
+              <th>امتیاز (۱-۴)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>۱</td>
+              <td>چیدمان کلاس متناسب با فعالیت‌های یادگیری</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۲</td>
+              <td>استفاده از محتوای بصری مرتبط با اهداف درس</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۳</td>
+              <td>ایجاد فضای عاطفی مثبت و یادگیرنده‌محور</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۴</td>
+              <td>آماده‌سازی ابزارهای کمک‌آموزشی متناسب</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۵</td>
+              <td>رعایت ایمنی، بهداشت و نظم کلاس</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="average mt-2">میانگین بخش ۱: <span id="avg1">0</span></p>
+      </div>
+
+      <div class="card overflow-x-auto" id="section2">
+        <h2 class="text-lg font-semibold text-blue-800 mb-3 dark-mode:text-blue-300">بخش دوم - فرآیند تدریس و مدیریت یادگیری</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>شاخص ارزیابی</th>
+              <th>توضیح/نمونه‌ها</th>
+              <th>امتیاز (۱-۴)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>۱</td>
+              <td>شروع پویا و انگیزشی درس</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۲</td>
+              <td>تبیین اهداف یادگیری به زبان ساده</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۳</td>
+              <td>تسلط علمی و حرفه‌ای بر محتوای درس</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۴</td>
+              <td>رعایت توالی منطقی تدریس</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۵</td>
+              <td>استفاده از روش‌های نوین (کاوشگری، هوش مصنوعی)</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۶</td>
+              <td>مدیریت زمان و تنوع فعالیت‌ها</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۷</td>
+              <td>تعامل فعال با دانش‌آموزان</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۸</td>
+              <td>بهره‌گیری از فناوری آموزشی</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="average mt-2">میانگین بخش ۲: <span id="avg2">0</span></p>
+      </div>
+
+      <div class="card overflow-x-auto" id="section3">
+        <h2 class="text-lg font-semibold text-blue-800 mb-3 dark-mode:text-blue-300">بخش سوم - یادگیری و مشارکت دانش‌آموزان</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>شاخص ارزیابی</th>
+              <th>شواهد</th>
+              <th>امتیاز (۱-۴)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>۱</td>
+              <td>مشارکت فعال دانش‌آموزان</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۲</td>
+              <td>تسلط دانش‌آموزان بر اهداف درس</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۳</td>
+              <td>احترام متقابل و روحیه همکاری</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۴</td>
+              <td>توجه به تفاوت‌های فردی</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۵</td>
+              <td>اجرای ارزشیابی تکوینی</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="average mt-2">میانگین بخش ۳: <span id="avg3">0</span></p>
+      </div>
+
+      <div class="card overflow-x-auto" id="section4">
+        <h2 class="text-lg font-semibold text-blue-800 mb-3 dark-mode:text-blue-300">بخش چهارم - ارزشیابی کیفی و بازخورد</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>شاخص ارزیابی</th>
+              <th>شواهد/نمونه</th>
+              <th>امتیاز (۱-۴)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>۱</td>
+              <td>ارزشیابی مستمر با شواهد عینی</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۲</td>
+              <td>استفاده از ابزارهای متنوع کیفی</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۳</td>
+              <td>ارائه بازخوردهای توصیفی و سازنده</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+            <tr>
+              <td>۴</td>
+              <td>ثبت و تحلیل نتایج ارزشیابی</td>
+              <td><textarea rows="2"></textarea></td>
+              <td><select class="score"><option value="">انتخاب</option><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option></select></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="average mt-2">میانگین بخش ۴: <span id="avg4">0</span></p>
+      </div>
+
+      <div class="card">
+        <h2 class="text-lg font-semibold text-blue-800 mb-3 dark-mode:text-blue-300">بخش پنجم - تحلیل تخصصی و پیشنهادات</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>محور</th>
+              <th>نکات قوت</th>
+              <th>نکات قابل بهبود</th>
+              <th>پیشنهادات تخصصی</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>مدیریت کلاس</td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+            </tr>
+            <tr>
+              <td>روش تدریس</td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+            </tr>
+            <tr>
+              <td>استفاده از فناوری</td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+            </tr>
+            <tr>
+              <td>تعامل با دانش‌آموزان</td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+            </tr>
+            <tr>
+              <td>ارزشیابی و بازخورد</td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+              <td><textarea rows="2" class="analysis-textarea"></textarea></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2 class="text-lg font-semibold text-blue-800 mb-3 dark-mode:text-blue-300">بخش ششم - خودارزیابی معلم</h2>
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">نقاط قوت تدریس امروز</label>
+            <textarea id="teacher_strengths" rows="2"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">چالش‌های مشاهده‌شده</label>
+            <textarea id="teacher_challenges" rows="2"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">پیشنهاد برای بهبود</label>
+            <textarea id="teacher_suggestions" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="text-lg font-semibold text-blue-800 mb-3 dark-mode:text-blue-300">جمع‌بندی بازدیدکننده</h2>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">تحلیل کلی عملکرد (حداکثر ۲۰۰ کلمه)</label>
+          <textarea id="summary" rows="4"></textarea>
+        </div>
+        <div class="mt-3">
+          <label class="block text-xs font-medium text-gray-700 dark-mode:text-gray-300">ارزیابی نهایی</label>
+          <select id="final_evaluation">
+            <option value="عالی">عالی (۳.۵-۴)</option>
+            <option value="خوب">خوب (۲.۵-۳.۴)</option>
+            <option value="قابل قبول">قابل قبول (۱.۵-۲.۴)</option>
+            <option value="نیازمند تلاش">نیازمند تلاش (زیر ۱.۵)</option>
+          </select>
+        </div>
+        <p class="average mt-4">معدل کل: <span id="overall_avg">0</span></p>
+        <div class="mt-4">
+          <h3 class="text-md font-semibold text-blue-800 dark-mode:text-blue-300">تحلیل هوشمند</h3>
+          <table class="mt-2">
+            <thead>
+              <tr>
+                <th>محور تحلیل</th>
+                <th>توضیحات</th>
+              </tr>
+            </thead>
+            <tbody id="smart_analysis">
+              <tr><td>تحلیل توانایی</td><td>-</td></tr>
+              <tr><td>تحلیل هوش</td><td>-</td></tr>
+              <tr><td>تحلیل روانشناسی</td><td>-</td></tr>
+              <tr><td>تحلیل عملکرد کلی</td><td>-</td></tr>
+              <tr><td>تحلیل نقاط قوت و ضعف</td><td>-</td></tr>
+              <tr><td>پیشنهادات</td><td>-</td></tr>
+              <tr><td>وضعیت پاداش/تشویق</td><td>-</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="button-container flex justify-center space-x-2 mt-6 md:space-x-4">
+        <button onclick="startTour()" class="gradient-btn">راهنمای تعاملی</button>
+        <button onclick="saveForm()" class="gradient-btn">ذخیره فرم</button>
+        <button onclick="previewForm()" class="gradient-btn">پیش‌نمایش گزارش</button>
+        <button onclick="printForm()" class="gradient-btn">چاپ گزارش (PDF)</button>
+        <button onclick="exportToJSON()" class="gradient-btn">صادرات به JSON</button>
+        <button onclick="importFromJSON()" class="gradient-btn">ورود از JSON</button>
+        <button onclick="exportToExcel()" class="gradient-btn">صادرات به اکسل</button>
+        <button onclick="importFromExcel()" class="gradient-btn">ورود از اکسل</button>
+        <button onclick="clearForm()" class="gradient-btn">پاک کردن فرم</button>
+        <button onclick="clearAllData()" class="gradient-btn">پاک کردن تمام اطلاعات</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    سازنده: حسین هادی پور 🔨
+  </div>
+
+  <input type="file" id="json_import_file" style="display: none;" accept=".json">
+  <input type="file" id="excel_import_file" style="display: none;" accept=".xlsx">
+
+  <script>
+    // Initialize the form on page load
+    window.onload = function() {
+      // Show welcome message
+      Swal.fire({
+        icon: 'info',
+        title: 'خوش‌آمدگویی',
+        html: 'لطفاً فرم را با دقت پر کنید. برای ذخیره داده‌ها از دکمه "ذخیره فرم" استفاده کنید.<br>برای راهنمایی، از دکمه "راهنمای تعاملی" استفاده کنید.',
+        confirmButtonText: 'باشه'
+      });
+
+      // Convert Gregorian date to Persian
+      document.getElementById('date').addEventListener('change', function() {
+        const date = this.value;
+        document.getElementById('persian_date').value = date 
+          ? moment(date).locale('fa').format('YYYY/MM/DD') 
+          : '';
+        autoSaveForm();
+      });
+
+      // Load saved forms
+      loadFormList();
+      loadSavedFormsTable();
+
+      // Advanced search
+      document.getElementById('search_form').addEventListener('input', filterForms);
+
+      // Validate personnel code
+      document.getElementById('personnel_code').addEventListener('input', function() {
+        this.value = this.value.replace(/[^0-9]/g, '');
+        if (this.value.length > 8) {
+          this.value = this.value.slice(0, 8);
+          Swal.fire({
+            icon: 'warning',
+            title: 'هشدار',
+            text: 'کد پرسنلی باید ۸ رقم باشد.',
+          });
+        }
+        autoSaveForm();
+      });
+
+      // Validate scores
+      document.querySelectorAll('.score').forEach(input => {
+        input.addEventListener('change', function() {
+          const value = parseFloat(this.value);
+          if (value < 1 || value > 4) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'هشدار',
+              text: 'امتیاز باید بین ۱ تا ۴ باشد.',
+            });
+            this.value = '';
+          }
+          calculateAverages();
+          autoSaveForm();
+        });
+      });
+
+      // Validate required fields
+      document.querySelectorAll('input[required], select[required]').forEach(input => {
+        input.addEventListener('blur', function() {
+          if (!this.value) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'هشدار',
+              text: `فیلد ${this.previousElementSibling.textContent} اجباری است.`,
+            });
+          }
+          autoSaveForm();
+        });
+      });
+
+      // Auto-save on change for all inputs
+      document.querySelectorAll('input, textarea, select').forEach(element => {
+        element.addEventListener('input', autoSaveForm);
+        element.addEventListener('change', autoSaveForm);
+      });
+
+      // Initialize chart
+      updateChart();
+    };
+
+    /**
+     * Load saved forms into the dropdown
+     */
+    function loadFormList() {
+      const select = document.getElementById('load_form_select');
+      select.innerHTML = '<option value="">-- هیچ‌کدام --</option>';
+      const personnelCodes = {};
+
+      Object.keys(localStorage)
+        .filter(key => key.startsWith('inspection_form_'))
+        .forEach(key => {
+          const formData = JSON.parse(localStorage.getItem(key));
+          let displayName = `${formData.teacher} - ${formData.persian_date} - ${formData.personnel_code}`;
+          const code = formData.personnel_code;
+          personnelCodes[code] = (personnelCodes[code] || 0) + 1;
+          if (personnelCodes[code] > 1) {
+            displayName += ` (${personnelCodes[code]})`;
+          }
+          const option = document.createElement('option');
+          option.value = key;
+          option.textContent = displayName;
+          select.appendChild(option);
+        });
+    }
+
+    /**
+     * Load saved forms into the table
+     */
+    function loadSavedFormsTable() {
+      const tbody = document.querySelector('#saved_forms_table tbody');
+      tbody.innerHTML = '';
+      Object.keys(localStorage)
+        .filter(key => key.startsWith('inspection_form_'))
+        .forEach(key => {
+          const formData = JSON.parse(localStorage.getItem(key));
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${formData.teacher}</td>
+            <td>${formData.personnel_code}</td>
+            <td>${formData.persian_date}</td>
+            <td>${formData.lastUpdated || '-'}</td>
+            <td>
+              <button onclick="editForm('${key}')" class="gradient-btn">ویرایش</button>
+              <button onclick="deleteForm('${key}')" class="gradient-btn">حذف</button>
+            </td>
+          `;
+          tbody.appendChild(row);
+        });
+    }
+
+    /**
+     * Filter forms based on search input
+     */
+    function filterForms() {
+      const searchValue = document.getElementById('search_form').value.toLowerCase();
+      const select = document.getElementById('load_form_select');
+      select.innerHTML = '<option value="">-- هیچ‌کدام --</option>';
+      const personnelCodes = {};
+
+      Object.keys(localStorage)
+        .filter(key => key.startsWith('inspection_form_'))
+        .forEach(key => {
+          const formData = JSON.parse(localStorage.getItem(key));
+          const searchString = `${formData.teacher} ${formData.personnel_code} ${formData.persian_date}`.toLowerCase();
+          if (searchString.includes(searchValue)) {
+            let displayName = `${formData.teacher} - ${formData.persian_date} - ${formData.personnel_code}`;
+            const code = formData.personnel_code;
+            personnelCodes[code] = (personnelCodes[code] || 0) + 1;
+            if (personnelCodes[code] > 1) {
+              displayName += ` (${personnelCodes[code]})`;
+            }
+            const option = document.createElement('option');
+            option.value = key;
+            option.textContent = displayName;
+            select.appendChild(option);
+          }
+        });
+    }
+
+    /**
+     * Show interactive tour
+     */
+    function startTour() {
+      Swal.fire({
+        title: 'راهنمای تعاملی',
+        html: `
+          <p>1. <b>اطلاعات اولیه:</b> فیلدهای اجباری مانند نام مدرسه و کد پرسنلی را پر کنید.</p>
+          <p>2. <b>بخش‌های ارزیابی:</b> برای هر شاخص امتیاز (۱-۴) و توضیحات وارد کنید.</p>
+          <p>3. <b>نمره پیش‌فرض:</b> از این گزینه برای پر کردن سریع فرم استفاده کنید.</p>
+          <p>4. <b>جستجوی فرم:</b> فرم‌های قبلی را با نام یا کد پرسنلی جستجو کنید.</p>
+          <p>5. <b>ذخیره و چاپ:</b> فرم را ذخیره کرده و گزارش PDF تولید کنید.</p>
+          <p>6. <b>حالت تاریک:</b> برای راحتی چشم، از دکمه حالت تاریک استفاده کنید.</p>
+        `,
+        confirmButtonText: 'باشه',
+        showCancelButton: true,
+        cancelButtonText: 'بستن'
+      });
+    }
+
+    /**
+     * Toggle dark mode
+     */
+    document.getElementById('toggleDarkMode').addEventListener('click', function() {
+      document.body.classList.toggle('dark-mode');
+      document.querySelectorAll('.card, .average, .footer, th, td, label').forEach(el => el.classList.toggle('dark-mode'));
+      this.textContent = document.body.classList.contains('dark-mode') ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک';
+    });
+
+    let scoreChart;
+    /**
+     * Update the score chart
+     * @param {Object} [formData] - Optional form data to update chart
+     */
+    function updateChart(formData = null) {
+      const ctx = document.getElementById('scoreChart').getContext('2d');
+      const averages = formData ? [
+        (formData.scores.slice(0, 5).reduce((a, b) => parseFloat(a) + parseFloat(b), 0) / 5).toFixed(2),
+        (formData.scores.slice(5, 13).reduce((a, b) => parseFloat(a) + parseFloat(b), 0) / 8).toFixed(2),
+        (formData.scores.slice(13, 18).reduce((a, b) => parseFloat(a) + parseFloat(b), 0) / 5).toFixed(2),
+        (formData.scores.slice(18, 22).reduce((a, b) => parseFloat(a) + parseFloat(b), 0) / 4).toFixed(2)
+      ] : [0, 0, 0, 0];
+
+      if (scoreChart) scoreChart.destroy();
+      scoreChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['بخش ۱', 'بخش ۲', 'بخش ۳', 'بخش ۴'],
+          datasets: [{
+            label: 'میانگین نمرات',
+            data: averages,
+            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444'],
+            borderColor: ['#1e40af', '#059669', '#d97706', '#b91c1c'],
+            borderWidth: 1
+          }]
+        },
+        options: {
+          scales: {
+            y: { beginAtZero: true, max: 4 }
+          }
+        }
+      });
+    }
+
+    /**
+     * Load selected form
+     */
+    function loadForm() {
+      const select = document.getElementById('load_form_select');
+      const key = select.value;
+      if (!key) return;
+
+      const formData = JSON.parse(localStorage.getItem(key));
+      if (formData) {
+        document.getElementById('school').value = formData.school || '';
+        document.getElementById('grade').value = formData.grade || '';
+        document.getElementById('teacher').value = formData.teacher || '';
+        document.getElementById('personnel_code').value = formData.personnel_code || '';
+        document.getElementById('teacher_experience').value = formData.teacher_experience || '';
+        document.getElementById('inspector').value = formData.inspector || '';
+        document.getElementById('date').value = formData.date || '';
+        document.getElementById('persian_date').value = formData.persian_date || '';
+        document.getElementById('duration').value = formData.duration || '';
+        document.getElementById('extra_comments').value = formData.extra_comments || '';
+        const allScores = document.querySelectorAll('.score');
+        if (formData.scores) {
+          formData.scores.forEach((score, index) => {
+            if (allScores[index]) allScores[index].value = score;
+          });
+        }
+        const allComments = document.querySelectorAll('textarea:not(#summary, #teacher_strengths, #teacher_challenges, #teacher_suggestions, .analysis-textarea, #extra_comments)');
+        if (formData.comments) {
+          formData.comments.forEach((comment, index) => {
+            if (allComments[index]) allComments[index].value = comment;
+          });
+        }
+        const analysisComments = document.querySelectorAll('.analysis-textarea');
+        if (formData.analysis_comments) {
+          formData.analysis_comments.forEach((comment, index) => {
+            if (analysisComments[index]) analysisComments[index].value = comment;
+          });
+        }
+        document.getElementById('teacher_strengths').value = formData.teacher_strengths || '';
+        document.getElementById('teacher_challenges').value = formData.teacher_challenges || '';
+        document.getElementById('teacher_suggestions').value = formData.teacher_suggestions || '';
+        document.getElementById('summary').value = formData.summary || '';
+        document.getElementById('final_evaluation').value = formData.final_evaluation || 'عالی';
+        calculateAverages();
+        updateChart(formData);
+        Swal.fire({
+          icon: 'success',
+          title: 'بارگذاری شد',
+          text: 'فرم انتخاب‌شده با موفقیت بارگذاری شد.',
+        });
+      }
+    }
+
+    /**
+     * Edit form from table
+     * @param {string} key - Form key
+     */
+    function editForm(key) {
+      document.getElementById('load_form_select').value = key;
+      loadForm();
+    }
+
+    /**
+     * Delete form from table
+     * @param {string} key - Form key
+     */
+    function deleteForm(key) {
+      Swal.fire({
+        title: 'آیا مطمئن هستید؟',
+        text: 'این فرم برای همیشه حذف خواهد شد.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'بله، حذف کن',
+        cancelButtonText: 'خیر'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          localStorage.removeItem(key);
+          loadFormList();
+          loadSavedFormsTable();
+          Swal.fire('حذف شد!', 'فرم با موفقیت حذف شد.', 'success');
+        }
+      });
+    }
+
+    /**
+     * Apply default scores and comments to all sections
+     */
+    function fillDefaultScores() {
+      const defaultScore = parseInt(document.getElementById('default_score').value);
+      if (isNaN(defaultScore) || defaultScore < 1 || defaultScore > 4) {
+        Swal.fire({
+          icon: 'error',
+          title: 'خطا',
+          text: 'نمره پیش‌فرض باید بین ۱ تا ۴ باشد.',
+        });
+        return;
+      }
+
+      document.querySelectorAll('.score').forEach(select => {
+        select.value = defaultScore.toString();
+      });
+
+      const defaultSectionComments = {
+        4: 'عالی، بدون نقص و با اجرای کامل.',
+        3: 'خوب، با عملکرد مناسب اما قابل بهبود.',
+        2: 'قابل قبول، اما نیاز به تلاش بیشتر.',
+        1: 'نیازمند بهبود اساسی و توجه ویژه.'
+      };
+      document.querySelectorAll('textarea:not(#summary, #teacher_strengths, #teacher_challenges, #teacher_suggestions, .analysis-textarea, #extra_comments)').forEach(textarea => {
+        textarea.value = defaultSectionComments[defaultScore];
+      });
+
+      const defaultAnalysis = {
+        4: { strength: 'عالی با نقاط قوت برجسته', improvement: 'بدون نیاز به بهبود', suggestion: 'ادامه همین روند' },
+        3: { strength: 'خوب با عملکرد مناسب', improvement: 'قابل بهبود در جزئیات', suggestion: 'تمرکز روی نقاط ضعف کوچک' },
+        2: { strength: 'قابل قبول', improvement: 'نیاز به تلاش بیشتر', suggestion: 'برنامه‌ریزی برای بهبود' },
+        1: { strength: 'پایه‌ای', improvement: 'نیازمند بهبود اساسی', suggestion: 'دوره‌های آموزشی فوری' }
+      };
+      document.querySelectorAll('.analysis-textarea').forEach((textarea, index) => {
+        const type = index % 3;
+        const data = defaultAnalysis[defaultScore];
+        textarea.value = type === 0 ? data.strength : type === 1 ? data.improvement : data.suggestion;
+      });
+
+      const defaultSelfEval = {
+        4: { strengths: 'عالی در تمام جنبه‌ها', challenges: 'بدون چالش', suggestions: 'ادامه پیشرفت' },
+        3: { strengths: 'خوب با نقاط قوت', challenges: 'چالش‌های جزئی', suggestions: 'بهبود جزئی' },
+        2: { strengths: 'پایه‌ای', challenges: 'چالش‌های متوسط', suggestions: 'تلاش بیشتر' },
+        1: { strengths: 'نیاز به توسعه', challenges: 'چالش‌های جدی', suggestions: 'بهبود اساسی' }
+      };
+      document.getElementById('teacher_strengths').value = defaultSelfEval[defaultScore].strengths;
+      document.getElementById('teacher_challenges').value = defaultSelfEval[defaultScore].challenges;
+      document.getElementById('teacher_suggestions').value = defaultSelfEval[defaultScore].suggestions;
+
+      const defaultSummary = {
+        4: 'عملکرد عالی با نتایج برجسته.',
+        3: 'عملکرد خوب با پتانسیل رشد.',
+        2: 'عملکرد قابل قبول اما نیاز به بهبود.',
+        1: 'عملکرد نیازمند تلاش بیشتر.'
+      };
+      document.getElementById('summary').value = defaultSummary[defaultScore];
+      document.getElementById('final_evaluation').value = defaultScore >= 3.5 ? 'عالی' : defaultScore >= 2.5 ? 'خوب' : defaultScore >= 1.5 ? 'قابل قبول' : 'نیازمند تلاش';
+
+      calculateAverages();
+      autoSaveForm();
+      Swal.fire({
+        icon: 'success',
+        title: 'اعمال شد',
+        text: 'نمره پیش‌فرض و توضیحات در تمام بخش‌ها اعمال شد.',
+      });
+    }
+
+    /**
+     * Calculate section and overall averages
+     */
+    function calculateAverages() {
+      const sections = [
+        { id: 'section1', avgId: 'avg1', count: 5 },
+        { id: 'section2', avgId: 'avg2', count: 8 },
+        { id: 'section3', avgId: 'avg3', count: 5 },
+        { id: 'section4', avgId: 'avg4', count: 4 }
+      ];
+
+      let totalSum = 0;
+      let totalCount = 0;
+      const averages = [];
+
+      sections.forEach(section => {
+        const scores = document.querySelectorAll(`#${section.id} .score`);
+        let sum = 0;
+        let validCount = 0;
+        scores.forEach(scoreInput => {
+          const value = parseFloat(scoreInput.value);
+          if (!isNaN(value) && value >= 1 && value <= 4) {
+            sum += value;
+            validCount++;
+          }
+        });
+        const avg = validCount > 0 ? (sum / validCount).toFixed(2) : 0;
+        document.getElementById(section.avgId).textContent = avg;
+        averages.push(parseFloat(avg));
+        totalSum += sum;
+        totalCount += validCount;
+      });
+
+      const overallAvg = totalCount > 0 ? (totalSum / totalCount).toFixed(2) : 0;
+      document.getElementById('overall_avg').textContent = overallAvg;
+
+      updateChart({ scores: Array.from(document.querySelectorAll('.score')).map(s => s.value) });
+
+      if (overallAvg < 1.5 && overallAvg > 0) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'هشدار',
+          text: 'معدل کل زیر ۱.۵ است. لطفاً نقاط ضعف را بررسی کنید.',
+        });
+      }
+
+      generateSmartAnalysis(overallAvg);
+    }
+
+    /**
+     * Generate smart analysis based on average score
+     * @param {number} avg - Overall average score
+     */
+    function generateSmartAnalysis(avg) {
+      let analysis = [];
+      if (avg >= 3.5) {
+        analysis = [
+          ['تحلیل توانایی', 'آموزگار دارای توانایی‌های برجسته در مدیریت کلاس، تدریس خلاقانه و استفاده بهینه از منابع است.'],
+          ['تحلیل هوش', 'سطح هوش هیجانی و عملی بالا، با قابلیت حل مسئله پیچیده در محیط آموزشی.'],
+          ['تحلیل روانشناسی', 'شخصیت extroverted و agreeable، با مهارت‌های بالای همدلی و مدیریت استرس.'],
+          ['تحلیل عملکرد کلی', 'عملکرد کلی عالی، با نقاط قوت در تمام بخش‌ها.'],
+          ['تحلیل نقاط قوت و ضعف', 'قوت: خلاقیت و تعامل بالا. ضعف: ممکن است نیاز به تنوع بیشتر در ابزارهای دیجیتال.'],
+          ['پیشنهادات', 'شرکت در کنفرانس‌های آموزشی بین‌المللی و توسعه برنامه‌های مبتنی بر AI.'],
+          ['وضعیت پاداش/تشویق', 'شایسته پاداش مالی و ارتقاء شغلی است.']
+        ];
+      } else if (avg >= 2.5) {
+        analysis = [
+          ['تحلیل توانایی', 'توانایی‌های خوب در تدریس و مدیریت کلاس، اما نیاز به تقویت در تفاوت‌گذاری فردی.'],
+          ['تحلیل هوش', 'هوش متوسط با پتانسیل رشد در حوزه‌های عملی و تحلیلی.'],
+          ['تحلیل روانشناسی', 'شخصیت متعادل با تمایل به conscientiousness، نیاز به مدیریت بهتر هیجانات.'],
+          ['تحلیل عملکرد کلی', 'عملکرد خوب با پیشرفت در تعامل و ارزشیابی، اما نقاط ضعف در مدیریت زمان.'],
+          ['تحلیل نقاط قوت و ضعف', 'قوت: تعامل قوی. ضعف: کمبود تنوع در روش‌های تدریس.'],
+          ['پیشنهادات', 'شرکت در دوره‌های روانشناختی آموزشی و کارگاه‌های فناوری.'],
+          ['وضعیت پاداش/تشویق', 'شایسته تشویق و حمایت آموزشی است.']
+        ];
+      } else if (avg >= 1.5) {
+        analysis = [
+          ['تحلیل توانایی', 'توانایی‌های پایه‌ای در تدریس، اما ضعف در مدیریت کلاس و فناوری.'],
+          ['تحلیل هوش', 'هوش عملی متوسط، نیاز به تقویت در حل مسئله و خلاقیت آموزشی.'],
+          ['تحلیل روانشناسی', 'ممکن است نشانه‌های استرس یا کمبود اعتمادبه‌نفس وجود داشته باشد.'],
+          ['تحلیل عملکرد کلی', 'عملکرد قابل قبول اما ناکافی، نیاز به بهبود در تمام بخش‌ها.'],
+          ['تحلیل نقاط قوت و ضعف', 'قوت: تلاش پایه‌ای. ضعف: عدم تنوع در روش‌ها.'],
+          ['پیشنهادات', 'برنامه مربیگری فشرده و دوره‌های پایه‌ای روانشناختی و فناوری.'],
+          ['وضعیت پاداش/تشویق', 'نیاز به بهبود و حمایت دارد.']
+        ];
+      } else {
+        analysis = [
+          ['تحلیل توانایی', 'نیاز به توسعه اساسی در تمام حوزه‌های تدریس و مدیریت.'],
+          ['تحلیل هوش', 'پتانسیل هوشی وجود دارد، اما نیازمند آموزش پایه‌ای.'],
+          ['تحلیل روانشناسی', 'چالش‌های عاطفی احتمالی مانند خستگی یا کمبود انگیزه.'],
+          ['تحلیل عملکرد کلی', 'عملکرد ضعیف، نیاز به بازسازی کامل رویکرد آموزشی.'],
+          ['تحلیل نقاط قوت و ضعف', 'قوت: تمایل به تلاش. ضعف: کمبود در تمام بخش‌ها.'],
+          ['پیشنهادات', 'برنامه بهبود شخصی‌سازی‌شده و نظارت مستقیم.'],
+          ['وضعیت پاداش/تشویق', 'نیاز به تلاش بیشتر و حمایت فوری دارد.']
+        ];
+      }
+
+      document.getElementById('smart_analysis').innerHTML = analysis.map(row => `
+        <tr>
+          <td>${row[0]}</td>
+          <td>${row[1]}</td>
+        </tr>
+      `).join('');
+    }
+
+    /**
+     * Auto-save form on change
+     */
+    function autoSaveForm() {
+      saveForm(true); // true indicates auto-save, no alert
+    }
+
+    /**
+     * Save form data to localStorage
+     * @param {boolean} [auto=false] - If true, no success alert
+     */
+    function saveForm(auto = false) {
+      const personnelCode = document.getElementById('personnel_code').value;
+      if (!/^\d{8}$/.test(personnelCode)) {
+        if (!auto) {
+          Swal.fire({
+            icon: 'error',
+            title: 'خطا',
+            text: 'کد پرسنلی باید ۸ رقم عددی باشد.',
+          });
+        }
+        return;
+      }
+
+      const scores = Array.from(document.querySelectorAll('.score')).map(input => input.value);
+      if (scores.some(score => !score || score < 1 || score > 4)) {
+        if (!auto) {
+          Swal.fire({
+            icon: 'error',
+            title: 'خطا',
+            text: 'لطفاً تمام امتیازات را از ۱ تا ۴ انتخاب کنید.',
+          });
+        }
+        return;
+      }
+
+      const formData = {
+        school: document.getElementById('school').value,
+        grade: document.getElementById('grade').value,
+        teacher: document.getElementById('teacher').value,
+        personnel_code: personnelCode,
+        teacher_experience: document.getElementById('teacher_experience').value,
+        inspector: document.getElementById('inspector').value,
+        date: document.getElementById('date').value,
+        persian_date: document.getElementById('persian_date').value,
+        duration: document.getElementById('duration').value,
+        extra_comments: document.getElementById('extra_comments').value,
+        scores: scores,
+        comments: Array.from(document.querySelectorAll('textarea:not(#summary, #teacher_strengths, #teacher_challenges, #teacher_suggestions, .analysis-textarea, #extra_comments)')).map(textarea => textarea.value),
+        analysis_comments: Array.from(document.querySelectorAll('.analysis-textarea')).map(textarea => textarea.value),
+        teacher_strengths: document.getElementById('teacher_strengths').value,
+        teacher_challenges: document.getElementById('teacher_challenges').value,
+        teacher_suggestions: document.getElementById('teacher_suggestions').value,
+        summary: document.getElementById('summary').value,
+        final_evaluation: document.getElementById('final_evaluation').value,
+        lastUpdated: moment().locale('fa').format('YYYY/MM/DD HH:mm:ss')
+      };
+
+      if (!formData.school || !formData.grade || !formData.teacher || !formData.inspector || !formData.date || !formData.duration) {
+        if (!auto) {
+          Swal.fire({
+            icon: 'error',
+            title: 'خطا',
+            text: 'لطفاً تمام فیلدهای اطلاعات اولیه را پر کنید.',
+          });
+        }
+        return;
+      }
+
+      const key = `inspection_form_${formData.teacher}_${formData.date}`;
+      localStorage.setItem(key, JSON.stringify(formData));
+      loadFormList();
+      loadSavedFormsTable();
+      if (!auto) {
+        Swal.fire({
+          icon: 'success',
+          title: 'ذخیره شد',
+          text: 'فرم با موفقیت ذخیره شد.',
+        });
+      }
+    }
+
+    /**
+     * Export all forms to JSON
+     */
+    function exportToJSON() {
+      const allForms = {};
+      Object.keys(localStorage)
+        .filter(key => key.startsWith('inspection_form_'))
+        .forEach(key => {
+          allForms[key] = JSON.parse(localStorage.getItem(key));
+        });
+
+      const jsonContent = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(allForms, null, 2));
+      const link = document.createElement('a');
+      link.setAttribute('href', jsonContent);
+      link.setAttribute('download', 'inspection_forms.json');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      Swal.fire({
+        icon: 'success',
+        title: 'صادر شد',
+        text: 'داده‌ها با موفقیت به فایل JSON صادر شدند.',
+      });
+    }
+
+    /**
+     * Import forms from JSON file
+     */
+    function importFromJSON() {
+      document.getElementById('json_import_file').click();
+    }
+
+    document.getElementById('json_import_file').addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const allForms = JSON.parse(e.target.result);
+            Object.keys(allForms).forEach(key => {
+              localStorage.setItem(key, JSON.stringify(allForms[key]));
+            });
+            loadFormList();
+            loadSavedFormsTable();
+            Swal.fire({
+              icon: 'success',
+              title: 'وارد شد',
+              text: 'داده‌ها از فایل JSON وارد شدند.',
+            });
+          } catch (err) {
+            Swal.fire({
+              icon: 'error',
+              title: 'خطا',
+              text: 'فایل JSON نامعتبر است.',
+            });
+          }
+        };
+        reader.readAsText(file);
+      }
+    });
+
+    /**
+     * Export all forms to Excel (XLSX)
+     */
+    function exportToExcel() {
+      try {
+        const forms = Object.keys(localStorage)
+          .filter(key => key.startsWith('inspection_form_'))
+          .map(key => JSON.parse(localStorage.getItem(key)));
+
+        if (forms.length === 0) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'هشدار',
+            text: 'هیچ فرمی برای صادرات وجود ندارد.',
+          });
+          return;
+        }
+
+        const sectionIndicators = [
+          [
+            'چیدمان کلاس متناسب با فعالیت‌های یادگیری',
+            'استفاده از محتوای بصری مرتبط با اهداف درس',
+            'ایجاد فضای عاطفی مثبت و یادگیرنده‌محور',
+            'آماده‌سازی ابزارهای کمک‌آموزشی متناسب',
+            'رعایت ایمنی، بهداشت و نظم کلاس'
+          ],
+          [
+            'شروع پویا و انگیزشی درس',
+            'تبیین اهداف یادگیری به زبان ساده',
+            'تسلط علمی و حرفه‌ای بر محتوای درس',
+            'رعایت توالی منطقی تدریس',
+            'استفاده از روش‌های نوین (کاوشگری، هوش مصنوعی)',
+            'مدیریت زمان و تنوع فعالیت‌ها',
+            'تعامل فعال با دانش‌آموزان',
+            'بهره‌گیری از فناوری آموزشی'
+          ],
+          [
+            'مشارکت فعال دانش‌آموزان',
+            'تسلط دانش‌آموزان بر اهداف درس',
+            'احترام متقابل و روحیه همکاری',
+            'توجه به تفاوت‌های فردی',
+            'اجرای ارزشیابی تکوینی'
+          ],
+          [
+            'ارزشیابی مستمر با شواهد عینی',
+            'استفاده از ابزارهای متنوع کیفی',
+            'ارائه بازخوردهای توصیفی و سازنده',
+            'ثبت و تحلیل نتایج ارزشیابی'
+          ]
+        ];
+
+        const analysisAxes = [
+          'مدیریت کلاس',
+          'روش تدریس',
+          'استفاده از فناوری',
+          'تعامل با دانش‌آموزان',
+          'ارزشیابی و بازخورد'
+        ];
+
+        const headers = [
+          'نام مدرسه', 'پایه تحصیلی', 'نام آموزگار', 'کد پرسنلی', 'سابقه آموزگار', 'نام بازدیدکننده',
+          'تاریخ (میلادی)', 'تاریخ (شمسی)', 'مدت زمان حضور (دقیقه)', 'توضیحات اضافی',
+          ...sectionIndicators[0].map((ind, i) => `امتیاز بخش 1-${i + 1} (${ind})`),
+          ...sectionIndicators[0].map((ind, i) => `توضیح بخش 1-${i + 1} (${ind})`),
+          'میانگین بخش 1',
+          ...sectionIndicators[1].map((ind, i) => `امتیاز بخش 2-${i + 1} (${ind})`),
+          ...sectionIndicators[1].map((ind, i) => `توضیح بخش 2-${i + 1} (${ind})`),
+          'میانگین بخش 2',
+          ...sectionIndicators[2].map((ind, i) => `امتیاز بخش 3-${i + 1} (${ind})`),
+          ...sectionIndicators[2].map((ind, i) => `توضیح بخش 3-${i + 1} (${ind})`),
+          'میانگین بخش 3',
+          ...sectionIndicators[3].map((ind, i) => `امتیاز بخش 4-${i + 1} (${ind})`),
+          ...sectionIndicators[3].map((ind, i) => `توضیح بخش 4-${i + 1} (${ind})`),
+          'میانگین بخش 4',
+          ...analysisAxes.map(axis => `تحلیل ${axis} - قوت`),
+          ...analysisAxes.map(axis => `تحلیل ${axis} - بهبود`),
+          ...analysisAxes.map(axis => `تحلیل ${axis} - پیشنهاد`),
+          'خودارزیابی - نقاط قوت', 'خودارزیابی - چالش‌ها', 'خودارزیابی - پیشنهادات',
+          'تحلیل کلی عملکرد', 'ارزیابی نهایی', 'معدل کل',
+          'تحلیل توانایی', 'تحلیل هوش', 'تحلیل روانشناسی', 'تحلیل عملکرد کلی',
+          'تحلیل نقاط قوت و ضعف', 'پیشنهادات', 'وضعیت پاداش/تشویق',
+          'آخرین بروزرسانی'
+        ];
+
+        const data = forms.map(formData => {
+          const scores = formData.scores.map(s => parseFloat(s) || 0).filter(s => !isNaN(s));
+          const section1 = scores.slice(0, 5);
+          const section2 = scores.slice(5, 13);
+          const section3 = scores.slice(13, 18);
+          const section4 = scores.slice(18, 22);
+          const avg1 = section1.length > 0 ? (section1.reduce((a, b) => a + b, 0) / section1.length).toFixed(2) : 0;
+          const avg2 = section2.length > 0 ? (section2.reduce((a, b) => a + b, 0) / section2.length).toFixed(2) : 0;
+          const avg3 = section3.length > 0 ? (section3.reduce((a, b) => a + b, 0) / section3.length).toFixed(2) : 0;
+          const avg4 = section4.length > 0 ? (section4.reduce((a, b) => a + b, 0) / section4.length).toFixed(2) : 0;
+          const overallAvg = scores.length > 0 ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2) : 0;
+
+          let analysis = [];
+          if (overallAvg >= 3.5) {
+            analysis = [
+              'آموزگار دارای توانایی‌های برجسته در مدیریت کلاس، تدریس خلاقانه و استفاده بهینه از منابع است.',
+              'سطح هوش هیجانی و عملی بالا، با قابلیت حل مسئله پیچیده در محیط آموزشی.',
+              'شخصیت extroverted و agreeable، با مهارت‌های بالای همدلی و مدیریت استرس.',
+              'عملکرد کلی عالی، با نقاط قوت در تمام بخش‌ها.',
+              'قوت: خلاقیت و تعامل بالا. ضعف: ممکن است نیاز به تنوع بیشتر در ابزارهای دیجیتال.',
+              'شرکت در کنفرانس‌های آموزشی بین‌المللی و توسعه برنامه‌های مبتنی بر AI.',
+              'شایسته پاداش مالی و ارتقاء شغلی است.'
+            ];
+          } else if (overallAvg >= 2.5) {
+            analysis = [
+              'توانایی‌های خوب در تدریس و مدیریت کلاس، اما نیاز به تقویت در تفاوت‌گذاری فردی.',
+              'هوش متوسط با پتانسیل رشد در حوزه‌های عملی و تحلیلی.',
+              'شخصیت متعادل با تمایل به conscientiousness، نیاز به مدیریت بهتر هیجانات.',
+              'عملکرد خوب با پیشرفت در تعامل و ارزشیابی، اما نقاط ضعف در مدیریت زمان.',
+              'قوت: تعامل قوی. ضعف: کمبود تنوع در روش‌های تدریس.',
+              'شرکت در دوره‌های روانشناختی آموزشی و کارگاه‌های فناوری.',
+              'شایسته تشویق و حمایت آموزشی است.'
+            ];
+          } else if (overallAvg >= 1.5) {
+            analysis = [
+              'توانایی‌های پایه‌ای در تدریس، اما ضعف در مدیریت کلاس و فناوری.',
+              'هوش عملی متوسط، نیاز به تقویت در حل مسئله و خلاقیت آموزشی.',
+              'ممکن است نشانه‌های استرس یا کمبود اعتمادبه‌نفس وجود داشته باشد.',
+              'عملکرد قابل قبول اما ناکافی، نیاز به بهبود در تمام بخش‌ها.',
+              'قوت: تلاش پایه‌ای. ضعف: عدم تنوع در روش‌ها.',
+              'برنامه مربیگری فشرده و دوره‌های پایه‌ای روانشناختی و فناوری.',
+              'نیاز به بهبود و حمایت دارد.'
+            ];
+          } else {
+            analysis = [
+              'نیاز به توسعه اساسی در تمام حوزه‌های تدریس و مدیریت.',
+              'پتانسیل هوشی وجود دارد، اما نیازمند آموزش پایه‌ای.',
+              'چالش‌های عاطفی احتمالی مانند خستگی یا کمبود انگیزه.',
+              'عملکرد ضعیف، نیاز به بازسازی کامل رویکرد آموزشی.',
+              'قوت: تمایل به تلاش. ضعف: کمبود در تمام بخش‌ها.',
+              'برنامه بهبود شخصی‌سازی‌شده و نظارت مستقیم.',
+              'نیاز به تلاش بیشتر و حمایت فوری دارد.'
+            ];
+          }
+
+          return [
+            formData.school || '-',
+            formData.grade || '-',
+            formData.teacher || '-',
+            formData.personnel_code || '-',
+            formData.teacher_experience || '-',
+            formData.inspector || '-',
+            formData.date || '-',
+            formData.persian_date || '-',
+            formData.duration || '-',
+            formData.extra_comments || '-',
+            ...formData.scores.slice(0, 5),
+            ...formData.comments.slice(0, 5).map(c => c || '-'),
+            avg1,
+            ...formData.scores.slice(5, 13),
+            ...formData.comments.slice(5, 13).map(c => c || '-'),
+            avg2,
+            ...formData.scores.slice(13, 18),
+            ...formData.comments.slice(13, 18).map(c => c || '-'),
+            avg3,
+            ...formData.scores.slice(18, 22),
+            ...formData.comments.slice(18, 22).map(c => c || '-'),
+            avg4,
+            ...formData.analysis_comments.map(c => c || '-'),
+            formData.teacher_strengths || '-',
+            formData.teacher_challenges || '-',
+            formData.teacher_suggestions || '-',
+            formData.summary || '-',
+            formData.final_evaluation || '-',
+            overallAvg,
+            ...analysis,
+            formData.lastUpdated || '-'
+          ];
+        });
+
+        const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Inspection_Forms');
+        const excelBuffer = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+        const blob = new Blob([excelBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'inspection_forms.xlsx');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
+        Swal.fire({
+          icon: 'success',
+          title: 'صادر شد',
+          text: 'داده‌ها با موفقیت به فایل اکسل صادر شدند.',
+        });
+      } catch (err) {
+        Swal.fire({
+          icon: 'error',
+          title: 'خطا',
+          text: 'خطایی در صادرات به اکسل رخ داد.',
+        });
+        console.error('Export to Excel error:', err);
+      }
+    }
+
+    /**
+     * Import forms from Excel file
+     */
+    function importFromExcel() {
+      document.getElementById('excel_import_file').click();
+    }
+
+    document.getElementById('excel_import_file').addEventListener('change', function(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const sheet = workbook.Sheets[workbook.SheetNames[0]];
+            const json = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+            if (json.length < 2) {
+              Swal.fire({
+                icon: 'error',
+                title: 'خطا',
+                text: 'فایل اکسل خالی است یا فرمت نادرستی دارد.',
+              });
+              return;
+            }
+
+            const headers = json[0];
+            const rows = json.slice(1);
+
+            rows.forEach(row => {
+              const formData = {};
+              headers.forEach((header, index) => {
+                formData[header] = row[index] || '';
+              });
+
+              const key = `inspection_form_${formData['نام آموزگار']}_${formData['تاریخ (میلادی)']}`;
+              const scores = [];
+              const comments = [];
+              const analysis_comments = [];
+
+              // Extract scores and comments for sections
+              [5, 8, 5, 4].forEach((count, sectionIndex) => {
+                for (let i = 1; i <= count; i++) {
+                  const scoreKey = `امتیاز بخش ${sectionIndex + 1}-${i}`;
+                  const commentKey = `توضیح بخش ${sectionIndex + 1}-${i}`;
+                  scores.push(formData[scoreKey] || '');
+                  comments.push(formData[commentKey] || '');
+                }
+              });
+
+              // Extract analysis comments
+              ['مدیریت کلاس', 'روش تدریس', 'استفاده از فناوری', 'تعامل با دانش‌آموزان', 'ارزشیابی و بازخورد'].forEach(axis => {
+                analysis_comments.push(formData[`تحلیل ${axis} - قوت`] || '');
+                analysis_comments.push(formData[`تحلیل ${axis} - بهبود`] || '');
+                analysis_comments.push(formData[`تحلیل ${axis} - پیشنهاد`] || '');
+              });
+
+              const structuredFormData = {
+                school: formData['نام مدرسه'] || '',
+                grade: formData['پایه تحصیلی'] || '',
+                teacher: formData['نام آموزگار'] || '',
+                personnel_code: formData['کد پرسنلی'] || '',
+                teacher_experience: formData['سابقه آموزگار'] || '',
+                inspector: formData['نام بازدیدکننده'] || '',
+                date: formData['تاریخ (میلادی)'] || '',
+                persian_date: formData['تاریخ (شمسی)'] || '',
+                duration: formData['مدت زمان حضور (دقیقه)'] || '',
+                extra_comments: formData['توضیحات اضافی'] || '',
+                scores: scores,
+                comments: comments,
+                analysis_comments: analysis_comments,
+                teacher_strengths: formData['خودارزیابی - نقاط قوت'] || '',
+                teacher_challenges: formData['خودارزیابی - چالش‌ها'] || '',
+                teacher_suggestions: formData['خودارزیابی - پیشنهادات'] || '',
+                summary: formData['تحلیل کلی عملکرد'] || '',
+                final_evaluation: formData['ارزیابی نهایی'] || '',
+                lastUpdated: formData['آخرین بروزرسانی'] || moment().locale('fa').format('YYYY/MM/DD HH:mm:ss')
+              };
+
+              localStorage.setItem(key, JSON.stringify(structuredFormData));
+            });
+
+            loadFormList();
+            loadSavedFormsTable();
+            Swal.fire({
+              icon: 'success',
+              title: 'وارد شد',
+              text: 'داده‌ها از فایل اکسل با موفقیت وارد شدند.',
+            });
+          } catch (err) {
+            Swal.fire({
+              icon: 'error',
+              title: 'خطا',
+              text: 'خطایی در وارد کردن فایل اکسل رخ داد.',
+            });
+            console.error('Import from Excel error:', err);
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+    });
+
+    /**
+     * Preview form data
+     */
+    function previewForm() {
+      const formData = {
+        school: document.getElementById('school').value,
+        grade: document.getElementById('grade').value,
+        teacher: document.getElementById('teacher').value,
+        personnel_code: document.getElementById('personnel_code').value,
+        teacher_experience: document.getElementById('teacher_experience').value,
+        inspector: document.getElementById('inspector').value,
+        date: document.getElementById('date').value,
+        persian_date: document.getElementById('persian_date').value,
+        duration: document.getElementById('duration').value,
+        extra_comments: document.getElementById('extra_comments').value,
+        scores: Array.from(document.querySelectorAll('.score')).map(input => input.value),
+        comments: Array.from(document.querySelectorAll('textarea:not(#summary, #teacher_strengths, #teacher_challenges, #teacher_suggestions, .analysis-textarea, #extra_comments)')).map(textarea => textarea.value),
+        analysis_comments: Array.from(document.querySelectorAll('.analysis-textarea')).map(textarea => textarea.value),
+        teacher_strengths: document.getElementById('teacher_strengths').value,
+        teacher_challenges: document.getElementById('teacher_challenges').value,
+        teacher_suggestions: document.getElementById('teacher_suggestions').value,
+        summary: document.getElementById('summary').value,
+        final_evaluation: document.getElementById('final_evaluation').value
+      };
+
+      const sectionIndicators = [
+        [
+          'چیدمان کلاس متناسب با فعالیت‌های یادگیری',
+          'استفاده از محتوای بصری مرتبط با اهداف درس',
+          'ایجاد فضای عاطفی مثبت و یادگیرنده‌محور',
+          'آماده‌سازی ابزارهای کمک‌آموزشی متناسب',
+          'رعایت ایمنی، بهداشت و نظم کلاس'
+        ],
+        [
+          'شروع پویا و انگیزشی درس',
+          'تبیین اهداف یادگیری به زبان ساده',
+          'تسلط علمی و حرفه‌ای بر محتوای درس',
+          'رعایت توالی منطقی تدریس',
+          'استفاده از روش‌های نوین (کاوشگری، هوش مصنوعی)',
+          'مدیریت زمان و تنوع فعالیت‌ها',
+          'تعامل فعال با دانش‌آموزان',
+          'بهره‌گیری از فناوری آموزشی'
+        ],
+        [
+          'مشارکت فعال دانش‌آموزان',
+          'تسلط دانش‌آموزان بر اهداف درس',
+          'احترام متقابل و روحیه همکاری',
+          'توجه به تفاوت‌های فردی',
+          'اجرای ارزشیابی تکوینی'
+        ],
+        [
+          'ارزشیابی مستمر با شواهد عینی',
+          'استفاده از ابزارهای متنوع کیفی',
+          'ارائه بازخوردهای توصیفی و سازنده',
+          'ثبت و تحلیل نتایج ارزشیابی'
+        ]
+      ];
+
+      const analysisAxes = [
+        'مدیریت کلاس',
+        'روش تدریس',
+        'استفاده از فناوری',
+        'تعامل با دانش‌آموزان',
+        'ارزشیابی و بازخورد'
+      ];
+
+      let htmlContent = `
+        <h1 style="text-align: center; font-size: 1.5rem;">فرم تخصصی بازدید آموزشی - مقطع ابتدایی</h1>
+        <p style="text-align: center; font-size: 0.9rem;">اداره آموزش و پرورش ناحیه سه شیراز</p>
+        <hr>
+        <h2 style="font-size: 1.2rem;">اطلاعات اولیه</h2>
+        <p style="font-size: 0.8rem;"><b>نام مدرسه:</b> ${formData.school}</p>
+        <p style="font-size: 0.8rem;"><b>پایه تحصیلی:</b> ${formData.grade}</p>
+        <p style="font-size: 0.8rem;"><b>نام آموزگار:</b> ${formData.teacher}</p>
+        <p style="font-size: 0.8rem;"><b>کد پرسنلی:</b> ${formData.personnel_code}</p>
+        <p style="font-size: 0.8rem;"><b>سابقه آموزگار:</b> ${formData.teacher_experience}</p>
+        <p style="font-size: 0.8rem;"><b>نام بازدیدکننده:</b> ${formData.inspector}</p>
+        <p style="font-size: 0.8rem;"><b>تاریخ بازدید (شمسی):</b> ${formData.persian_date}</p>
+        <p style="font-size: 0.8rem;"><b>مدت زمان حضور:</b> ${formData.duration} دقیقه</p>
+        <p style="font-size: 0.8rem;"><b>توضیحات اضافی:</b> ${formData.extra_comments || '-'}</p>
+      `;
+
+      let scoreIndex = 0;
+      let commentIndex = 0;
+      sections.forEach((section, sectionIndex) => {
+        htmlContent += `
+          <h3 style="font-size: 1.1rem;">بخش ${sectionIndex + 1} - ${section.title}</h3>
+          <table border="1" style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
+            <tr><th>شاخص</th><th>امتیاز</th><th>توضیح</th></tr>
+            ${sectionIndicators[sectionIndex].map((indicator, i) => `
+              <tr>
+                <td>${indicator}</td>
+                <td>${formData.scores[scoreIndex + i] || '-'}</td>
+                <td>${formData.comments[commentIndex + i] || '-'}</td>
+              </tr>
+            `).join('')}
+          </table>
+          <p style="font-size: 0.8rem;"><b>میانگین بخش ${sectionIndex + 1}:</b> ${document.getElementById(`avg${sectionIndex + 1}`).textContent}</p>
+        `;
+        scoreIndex += sectionIndicators[sectionIndex].length;
+        commentIndex += sectionIndicators[sectionIndex].length;
+      });
+
+      htmlContent += `
+        <h3 style="font-size: 1.1rem;">بخش پنجم - تحلیل تخصصی و پیشنهادات</h3>
+        <table border="1" style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
+          <tr><th>محور</th><th>نکات قوت</th><th>نکات قابل بهبود</th><th>پیشنهادات تخصصی</th></tr>
+          ${analysisAxes.map((axis, i) => `
+            <tr>
+              <td>${axis}</td>
+              <td>${formData.analysis_comments[i * 3] || '-'}</td>
+              <td>${formData.analysis_comments[i * 3 + 1] || '-'}</td>
+              <td>${formData.analysis_comments[i * 3 + 2] || '-'}</td>
+            </tr>
+          `).join('')}
+        </table>
+        <h3 style="font-size: 1.1rem;">بخش ششم - خودارزیابی معلم</h3>
+        <p style="font-size: 0.8rem;"><b>نقاط قوت:</b> ${formData.teacher_strengths || '-'}</p>
+        <p style="font-size: 0.8rem;"><b>چالش‌ها:</b> ${formData.teacher_challenges || '-'}</p>
+        <p style="font-size: 0.8rem;"><b>پیشنهادات:</b> ${formData.teacher_suggestions || '-'}</p>
+        <h3 style="font-size: 1.1rem;">جمع‌بندی بازدیدکننده</h3>
+        <p style="font-size: 0.8rem;"><b>تحلیل کلی عملکرد:</b> ${formData.summary || '-'}</p>
+        <p style="font-size: 0.8rem;"><b>ارزیابی نهایی:</b> ${formData.final_evaluation || '-'}</p>
+        <p style="font-size: 0.8rem;"><b>معدل کل:</b> ${document.getElementById('overall_avg').textContent}</p>
+        <h3 style="font-size: 1.1rem;">تحلیل هوشمند</h3>
+        <table border="1" style="width: 100%; border-collapse: collapse; font-size: 0.8rem;">
+          <tr><th>محور تحلیل</th><th>توضیحات</th></tr>
+          ${Array.from(document.querySelectorAll('#smart_analysis tr')).map(row => row.outerHTML).join('')}
+        </table>
+        <p style="text-align: center; margin-top: 20px; font-size: 0.9rem;"><b>سازنده: حسین هادی پور</b></p>
+      `;
+
+      Swal.fire({
+        title: 'پیش‌نمایش گزارش',
+        html: htmlContent,
+        showCloseButton: true,
+        showConfirmButton: false,
+        width: '80%',
+        customClass: {
+          popup: 'swal-wide'
+        }
+      });
+    }
+
+    /**
+     * Print form as PDF
+     */
+    function printForm() {
+      const formData = {
+        school: document.getElementById('school').value,
+        grade: document.getElementById('grade').value,
+        teacher: document.getElementById('teacher').value,
+        personnel_code: document.getElementById('personnel_code').value,
+        teacher_experience: document.getElementById('teacher_experience').value,
+        inspector: document.getElementById('inspector').value,
+        date: document.getElementById('date').value,
+        persian_date: document.getElementById('persian_date').value,
+        duration: document.getElementById('duration').value,
+        extra_comments: document.getElementById('extra_comments').value,
+        scores: Array.from(document.querySelectorAll('.score')).map(input => input.value),
+        comments: Array.from(document.querySelectorAll('textarea:not(#summary, #teacher_strengths, #teacher_challenges, #teacher_suggestions, .analysis-textarea, #extra_comments)')).map(textarea => textarea.value),
+        analysis_comments: Array.from(document.querySelectorAll('.analysis-textarea')).map(textarea => textarea.value),
+        teacher_strengths: document.getElementById('teacher_strengths').value,
+        teacher_challenges: document.getElementById('teacher_challenges').value,
+        teacher_suggestions: document.getElementById('teacher_suggestions').value,
+        summary: document.getElementById('summary').value,
+        final_evaluation: document.getElementById('final_evaluation').value
+      };
+
+      const sectionIndicators = [
+        [
+          'چیدمان کلاس متناسب با فعالیت‌های یادگیری',
+          'استفاده از محتوای بصری مرتبط با اهداف درس',
+          'ایجاد فضای عاطفی مثبت و یادگیرنده‌محور',
+          'آماده‌سازی ابزارهای کمک‌آموزشی متناسب',
+          'رعایت ایمنی، بهداشت و نظم کلاس'
+        ],
+        [
+          'شروع پویا و انگیزشی درس',
+          'تبیین اهداف یادگیری به زبان ساده',
+          'تسلط علمی و حرفه‌ای بر محتوای درس',
+          'رعایت توالی منطقی تدریس',
+          'استفاده از روش‌های نوین (کاوشگری، هوش مصنوعی)',
+          'مدیریت زمان و تنوع فعالیت‌ها',
+          'تعامل فعال با دانش‌آموزان',
+          'بهره‌گیری از فناوری آموزشی'
+        ],
+        [
+          'مشارکت فعال دانش‌آموزان',
+          'تسلط دانش‌آموزان بر اهداف درس',
+          'احترام متقابل و روحیه همکاری',
+          'توجه به تفاوت‌های فردی',
+          'اجرای ارزشیابی تکوینی'
+        ],
+        [
+          'ارزشیابی مستمر با شواهد عینی',
+          'استفاده از ابزارهای متنوع کیفی',
+          'ارائه بازخوردهای توصیفی و سازنده',
+          'ثبت و تحلیل نتایج ارزشیابی'
+        ]
+      ];
+
+      const analysisAxes = [
+        'مدیریت کلاس',
+        'روش تدریس',
+        'استفاده از فناوری',
+        'تعامل با دانش‌آموزان',
+        'ارزشیابی و بازخورد'
+      ];
+
+      let printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>گزارش بازدید آموزشی</title>
+            <style>
+              body { 
+                font-family: 'Vazir', Arial, sans-serif; 
+                direction: rtl; 
+                margin: 20px; 
+                font-size: 0.8rem; 
+                line-height: 1.4; 
+              }
+              h1 { 
+                font-size: 1.5rem; 
+                color: #1e40af; 
+                text-align: center; 
+              }
+              h2 { 
+                font-size: 1.2rem; 
+                color: #1e40af; 
+                text-align: center; 
+              }
+              h3 { 
+                font-size: 1.1rem; 
+                color: #1e40af; 
+              }
+              table { 
+                width: 100%; 
+                border-collapse: collapse; 
+                margin: 10px 0; 
+                font-size: 0.8rem; 
+              }
+              th, td { 
+                border: 1px solid #ccc; 
+                padding: 6px; 
+                text-align: right; 
+              }
+              th { 
+                background-color: #dbeafe; 
+                color: #1e40af; 
+                font-weight: 600; 
+              }
+              p { 
+                margin: 5px 0; 
+                font-size: 0.8rem; 
+              }
+              hr { 
+                margin: 20px 0; 
+              }
+              .footer { 
+                text-align: center; 
+                font-size: 0.9rem; 
+                font-weight: bold; 
+                margin-top: 20px; 
+              }
+            </style>
+          </head>
+          <body>
+            <h1>فرم تخصصی بازدید آموزشی - مقطع ابتدایی</h1>
+            <p>اداره آموزش و پرورش ناحیه سه شیراز</p>
+            <hr>
+            <h2>اطلاعات اولیه</h2>
+            <p><b>نام مدرسه:</b> ${formData.school}</p>
+            <p><b>پایه تحصیلی:</b> ${formData.grade}</p>
+            <p><b>نام آموزگار:</b> ${formData.teacher}</p>
+            <p><b>کد پرسنلی:</b> ${formData.personnel_code}</p>
+            <p><b>سابقه آموزگار:</b> ${formData.teacher_experience}</p>
+            <p><b>نام بازدیدکننده:</b> ${formData.inspector}</p>
+            <p><b>تاریخ بازدید (شمسی):</b> ${formData.persian_date}</p>
+            <p><b>مدت زمان حضور:</b> ${formData.duration} دقیقه</p>
+            <p><b>توضیحات اضافی:</b> ${formData.extra_comments || '-'}</p>
+            <h3>بخش اول - محیط یادگیری و آمادگی کلاس</h3>
+            <table>
+              <tr><th>شاخص</th><th>امتیاز</th><th>توضیح</th></tr>
+              ${formData.scores.slice(0, 5).map((score, i) => `
+                <tr>
+                  <td>${sectionIndicators[0][i]}</td>
+                  <td>${score}</td>
+                  <td>${formData.comments[i] || '-'}</td>
+                </tr>
+              `).join('')}
+            </table>
+            <p><b>میانگین بخش ۱:</b> ${document.getElementById('avg1').textContent}</p>
+            <h3>بخش دوم - فرآیند تدریس و مدیریت یادگیری</h3>
+            <table>
+              <tr><th>شاخص</th><th>امتیاز</th><th>توضیح</th></tr>
+              ${formData.scores.slice(5, 13).map((score, i) => `
+                <tr>
+                  <td>${sectionIndicators[1][i]}</td>
+                  <td>${score}</td>
+                  <td>${formData.comments[i + 5] || '-'}</td>
+                </tr>
+              `).join('')}
+            </table>
+            <p><b>میانگین بخش ۲:</b> ${document.getElementById('avg2').textContent}</p>
+            <h3>بخش سوم - یادگیری و مشارکت دانش‌آموزان</h3>
+            <table>
+              <tr><th>شاخص</th><th>امتیاز</th><th>توضیح</th></tr>
+              ${formData.scores.slice(13, 18).map((score, i) => `
+                <tr>
+                  <td>${sectionIndicators[2][i]}</td>
+                  <td>${score}</td>
+                  <td>${formData.comments[i + 13] || '-'}</td>
+                </tr>
+              `).join('')}
+            </table>
+            <p><b>میانگین بخش ۳:</b> ${document.getElementById('avg3').textContent}</p>
+            <h3>بخش چهارم - ارزشیابی کیفی و بازخورد</h3>
+            <table>
+              <tr><th>شاخص</th><th>امتیاز</th><th>توضیح</th></tr>
+              ${formData.scores.slice(18, 22).map((score, i) => `
+                <tr>
+                  <td>${sectionIndicators[3][i]}</td>
+                  <td>${score}</td>
+                  <td>${formData.comments[i + 18] || '-'}</td>
+                </tr>
+              `).join('')}
+            </table>
+            <p><b>میانگین بخش ۴:</b> ${document.getElementById('avg4').textContent}</p>
+            <h3>بخش پنجم - تحلیل تخصصی و پیشنهادات</h3>
+            <table>
+              <tr><th>محور</th><th>نکات قوت</th><th>نکات قابل بهبود</th><th>پیشنهادات تخصصی</th></tr>
+              ${analysisAxes.map((axis, i) => `
+                <tr>
+                  <td>${axis}</td>
+                  <td>${formData.analysis_comments[i * 3] || '-'}</td>
+                  <td>${formData.analysis_comments[i * 3 + 1] || '-'}</td>
+                  <td>${formData.analysis_comments[i * 3 + 2] || '-'}</td>
+                </tr>
+              `).join('')}
+            </table>
+            <h3>بخش ششم - خودارزیابی معلم</h3>
+            <p><b>نقاط قوت:</b> ${formData.teacher_strengths || '-'}</p>
+            <p><b>چالش‌ها:</b> ${formData.teacher_challenges || '-'}</p>
+            <p><b>پیشنهادات:</b> ${formData.teacher_suggestions || '-'}</p>
+            <h3>جمع‌بندی بازدیدکننده</h3>
+            <p><b>تحلیل کلی عملکرد:</b> ${formData.summary || '-'}</p>
+            <p><b>ارزیابی نهایی:</b> ${formData.final_evaluation || '-'}</p>
+            <p><b>معدل کل:</b> ${document.getElementById('overall_avg').textContent}</p>
+            <h3>تحلیل هوشمند</h3>
+            <table>
+              <tr><th>محور تحلیل</th><th>توضیحات</th></tr>
+              ${Array.from(document.querySelectorAll('#smart_analysis tr')).map(row => row.outerHTML).join('')}
+            </table>
+            <p class="footer">سازنده: حسین هادی پور</p>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+      printWindow.print();
+    }
+
+    /**
+     * Clear the form
+     */
+    function clearForm() {
+      Swal.fire({
+        title: 'آیا مطمئن هستید؟',
+        text: 'تمام داده‌های فرم پاک خواهند شد.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'بله، پاک کن',
+        cancelButtonText: 'خیر'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          document.querySelectorAll('input:not([type="file"]), textarea, select:not(#load_form_select)').forEach(element => {
+            element.value = '';
+          });
+          document.getElementById('persian_date').value = '';
+          document.getElementById('avg1').textContent = '0';
+          document.getElementById('avg2').textContent = '0';
+          document.getElementById('avg3').textContent = '0';
+          document.getElementById('avg4').textContent = '0';
+          document.getElementById('overall_avg').textContent = '0';
+          updateChart();
+          Swal.fire('پاک شد!', 'فرم با موفقیت پاک شد.', 'success');
+        }
+      });
+    }
+
+    /**
+     * Clear all saved data
+     */
+    function clearAllData() {
+      Swal.fire({
+        title: 'آیا مطمئن هستید؟',
+        text: 'تمام داده‌های ذخیره‌شده حذف خواهند شد.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'بله، حذف کن',
+        cancelButtonText: 'خیر'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          Object.keys(localStorage)
+            .filter(key => key.startsWith('inspection_form_'))
+            .forEach(key => localStorage.removeItem(key));
+          loadFormList();
+          loadSavedFormsTable();
+          Swal.fire('حذف شد!', 'تمام داده‌ها با موفقیت حذف شدند.', 'success');
+        }
+      });
+    }
+
+    // Define sections for preview
+    const sections = [
+      { title: 'محیط یادگیری و آمادگی کلاس' },
+      { title: 'فرآیند تدریس و مدیریت یادگیری' },
+      { title: 'یادگیری و مشارکت دانش‌آموزان' },
+      { title: 'ارزشیابی کیفی و بازخورد' }
+    ];
+  </script>
+</body>
+</html>
